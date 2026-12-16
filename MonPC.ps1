@@ -140,7 +140,7 @@ $resultats | Format-Table Categorie, Point, Statut, Constat -AutoSize
 $aCorriger = $resultats | Where-Object { $_.Statut -eq "A CORRIGER" }
 Write-Host ""
 if ($aCorriger.Count -eq 0) {
-    Write-Host "Tout est au vert. SUper Luc !" -ForegroundColor Green
+    Write-Host "Tout est au vert." -ForegroundColor Green
 }
 else {
     Write-Host "$($aCorriger.Count) point(s) à corriger :" -ForegroundColor Red

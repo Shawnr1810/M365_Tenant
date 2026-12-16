@@ -1,0 +1,6 @@
+# Journaux et exports produits par les scripts : jamais dans le dépôt
+*.log
+*.csv
+Logs/
+*.pfx
+*.vhdx
