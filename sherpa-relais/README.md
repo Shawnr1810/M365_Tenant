@@ -35,3 +35,7 @@ Ne collez jamais la clé dans une discussion. En cas de doute : `./installer.sh 
 ## Dépannage
 - **Page de connexion bloquée par l'administrateur** : ajoutez son domaine dans `sites-autorises.json`, puis `docker compose up -d --force-recreate navigateur pilote`.
 - **Arrêter** : `./installer.sh stop`. Le dossier `donnees` contient votre session Sherpa : ne le partagez pas.
+
+## Client pour Claude
+
+`client/sherpa.py` publie un épisode en une commande (texte recontrôlé mot à mot avant « Publish »). Aide en tête du fichier ; l'adresse du relais se donne par `SHERPA_URL`, la clé n'y figure jamais.
