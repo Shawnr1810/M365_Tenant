@@ -1,6 +1,6 @@
 {
   "URLBlocklist": ["*"],
-  "URLAllowlist": ["pocketfm.com", "accounts.google.com", "about:blank", "chrome://newtab"],
+  "URLAllowlist": ["pocketfm.com", "accounts.google.com", "appleid.apple.com", "idmsa.apple.com", "account.apple.com", "about:blank", "chrome://newtab"],
   "PasswordManagerEnabled": false,
   "AutofillCreditCardEnabled": false,
   "DownloadRestrictions": 3

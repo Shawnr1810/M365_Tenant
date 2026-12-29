@@ -18,6 +18,7 @@ services:
     volumes:
       - ./donnees:/config
       - ./sites-autorises.json:/etc/chromium/policies/managed/sites-autorises.json:ro
+      - ./deverrouiller.sh:/custom-cont-init.d/deverrouiller:ro
     # Aucun port publié : seule la porte peut joindre ce conteneur.
     networks: [interne]
     restart: unless-stopped

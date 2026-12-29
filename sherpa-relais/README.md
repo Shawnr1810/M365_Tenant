@@ -7,7 +7,7 @@ Un navigateur qui reste ouvert sur votre serveur. Vous l'affichez sur la tablett
 ## Ce qui vous protège
 - Au démarrage, **vous** avez la main : Claude ne voit rien, même pas votre connexion.
 - « Reprendre la main » bloque aussitôt toute nouvelle action de Claude. Un clic déjà parti peut aboutir.
-- Le navigateur n'ouvre que `pocketfm.com` et la page de connexion Google.
+- Le navigateur n'ouvre que `pocketfm.com` et les pages de connexion Google et Apple.
 - Claude ne dispose que d'une liste d'outils de navigation. L'exécution de code est refusée par le serveur.
 - Votre mot de passe Sherpa n'est jamais demandé par le relais ni par Claude.
 
@@ -33,5 +33,5 @@ Ne collez jamais la clé dans une discussion. En cas de doute : `./installer.sh 
 3. Touchez « Reprendre la main » quand c'est fini. Pour une publication de nuit, laissez la main à Claude ; après un redémarrage du serveur, elle vous revient.
 
 ## Dépannage
-- **Page de connexion bloquée par l'administrateur** : ajoutez son domaine dans `sites-autorises.json`, puis `docker compose restart navigateur pilote`.
+- **Page de connexion bloquée par l'administrateur** : ajoutez son domaine dans `sites-autorises.json`, puis `docker compose up -d --force-recreate navigateur pilote`.
 - **Arrêter** : `./installer.sh stop`. Le dossier `donnees` contient votre session Sherpa : ne le partagez pas.
