@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Installe ou relance le relais Sherpa. N'arrête et ne modifie aucune autre application du serveur.
 #   ./installer.sh sherpa.mondomaine.fr   installe
+#   ./installer.sh caddy                  relie l'adresse au relais dans Caddy (sauvegarde et retour arrière)
 #   ./installer.sh cle                    affiche la clé à saisir dans Claude
 #   ./installer.sh nouvelle-cle           remplace la clé (l'ancienne cesse de marcher)
 #   ./installer.sh stop                   arrête le relais
@@ -18,6 +19,33 @@ case "${1:-}" in
     sed -i "s/^CLE_CLAUDE=.*/CLE_CLAUDE=$(openssl rand -hex 32)/" .env
     docker compose up -d porte; echo "Nouvelle clé :"; lire CLE_CLAUDE; exit ;;
   stop) docker compose down; exit ;;
+  caddy) [ -f .env ] || stop "Relais pas encore installé."
+    DOMAINE=$(lire DOMAINE)
+    C=$(docker ps --format '{{.Names}} {{.Image}}' | awk '$2 ~ /caddy/ {print $1; exit}')
+    [ -n "$C" ] || stop "Aucun conteneur Caddy trouvé : ajoutez le bloc à la main."
+    F=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/etc/caddy/Caddyfile"}}{{.Source}}{{end}}{{end}}' "$C")
+    [ -f "$F" ] || stop "Caddyfile introuvable pour le conteneur $C."
+    AJOUT=non
+    if grep -qF "$DOMAINE {" "$F"; then echo "Bloc déjà présent."
+    else
+      cp -p "$F" "$F.avant-sherpa"; AJOUT=oui
+      # Ajout sur place : un fichier remplacé ne serait plus vu par le conteneur.
+      printf '\n%s {\n\theader X-Robots-Tag noindex\n\treverse_proxy sherpa-porte:8080 {\n\t\tflush_interval -1\n\t}\n}\n' "$DOMAINE" >> "$F"
+    fi
+    JOURNAL=$(mktemp)
+    if docker exec "$C" caddy validate --config /etc/caddy/Caddyfile >"$JOURNAL" 2>&1 \
+      && docker exec "$C" caddy reload --config /etc/caddy/Caddyfile >>"$JOURNAL" 2>&1
+    then echo "1. Caddy : OK"
+    else
+      if [ "$AJOUT" = oui ]; then cat "$F.avant-sherpa" > "$F"; echo "Ancien Caddyfile remis en place."; fi
+      tail -5 "$JOURNAL"; stop "Caddy a refusé la configuration."
+    fi
+    docker exec "$C" wget -qO- http://sherpa-porte:8080/sante >/dev/null 2>&1 && echo "2. Caddy joint le relais : OK" || echo "2. Caddy joint le relais : NON"
+    ADR=$(getent ahosts "$DOMAINE" | awk '{print $1}' | sort -u | xargs || true)
+    echo "3. Adresse chez l'hébergeur : ${ADR:-ABSENTE (créer une entrée A)}"
+    [ -n "$ADR" ] || exit 0
+    for _ in $(seq 10); do R=$(curl -sS -m 5 "https://$DOMAINE/sante" 2>&1) && [ "$R" = ok ] && break; sleep 3; done
+    echo "4. Relais sur Internet : $R"; exit ;;
   "") [ -f .env ] || stop "Indiquez l'adresse : ./installer.sh sherpa.mondomaine.fr" ;;
   *) [[ "$1" =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ ]] || stop "Adresse invalide : $1"
     if [ -f .env ]; then sed -i "s/^DOMAINE=.*/DOMAINE=$1/" .env
@@ -56,7 +84,8 @@ curl -fs http://127.0.0.1:8099/sante >/dev/null || stop "La porte ne répond pas
 
 cat <<FIN
 
-Le relais tourne. Il reste à ajouter ce bloc au Caddyfile, puis à recharger Caddy :
+Le relais tourne. Pour le relier à Caddy : ./installer.sh caddy
+Ce bloc sera ajouté au Caddyfile s'il n'y est pas déjà :
 
 $DOMAINE {
 	header X-Robots-Tag noindex

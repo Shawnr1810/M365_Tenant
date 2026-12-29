@@ -16,7 +16,7 @@ Il faut Docker, Caddy, 1,5 Go de mémoire libre et 7 Go de disque.
 
 1. Chez votre hébergeur de domaine, créez une adresse (par exemple `sherpa.mondomaine.fr`) qui pointe vers le serveur.
 2. Sur le serveur, dans le dossier `sherpa-relais` : `./installer.sh sherpa.mondomaine.fr`
-3. Ajoutez au Caddyfile le bloc affiché, puis rechargez Caddy.
+3. `./installer.sh caddy` ajoute l'adresse au Caddyfile (avec sauvegarde) et vérifie l'accès.
 4. Ouvrez l'adresse sur la tablette, puis « Ajouter à l'écran d'accueil ».
 
 ## Saisir la clé de Claude, sans passer par la discussion
