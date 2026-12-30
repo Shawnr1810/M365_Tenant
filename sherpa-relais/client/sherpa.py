@@ -58,7 +58,12 @@ def clic(s,pat,quoi):
     o=call('browser_click',{'element':quoi,'target':r,'ref':r})
     if '### Error' in o: stop(quoi+': '+o[:300])
 def touche(k): call('browser_press_key',{'key':k})
-def bloc(s): return s[s.find('textbox "Text editor"'):].split('- region "Notifications')[0]
+def bloc(s):
+    i=s.find('textbox "Text editor"'); i=s.rfind('\n',0,i)+1; L=s[i:].split('\n'); d=len(L[0])-len(L[0].lstrip()); out=[L[0]]
+    for x in L[1:]:
+        if x.strip() and len(x)-len(x.lstrip())<=d: break
+        out.append(x)
+    return '\n'.join(out)
 def lignes(b):
     out=[]
     for l in b.splitlines()[1:]:
@@ -70,10 +75,19 @@ def lignes(b):
                 except Exception: pass
             out.append(v)
     return out
+def paras(b):
+    l=[x for x in b.splitlines()[1:] if x.strip()]
+    if not l: return 0
+    i=len(l[0])-len(l[0].lstrip()); n=0
+    for x in l:
+        k=len(x)-len(x.lstrip())
+        if k<i: break
+        if k==i: n+=1
+    return n
 def nu(t): return re.sub(r'\s+','',t).replace('\u2019',"'").replace('\u2018',"'").replace('\u201c','"').replace('\u201d','"')
 def etat(book):
     p=lambda s:re.search(r'tab "Published (\d+)"',s)
-    s=ouvre(B+'book-details/'+book+'?tab=published',p); n=int(p(s).group(1))
+    s=ouvre(B+'book-details/'+book+'?tab=published',lambda s:p(s) and re.search(r'button "\d+\. ',s)); n=int(p(s).group(1))
     t=re.findall(r'button "(\d+)\. ((?:[^"\\]|\\.)*)"',s)
     return n,t,s
 def finit():
@@ -87,7 +101,7 @@ def ecrire(T,titre,repris,u):
     if '### Error' in o: stop('saisie '+o[:300])
     touche('Control+a'); touche('Control+c'); time.sleep(.7); touche('Delete'); time.sleep(.7); touche('Control+Shift+v'); time.sleep(3)
     if repris: time.sleep(6); return
-    s=snap(); r=ref(s,r'button(?= \[ref=\w+\][^\n]*\n\s*- paragraph \[ref=\w+\]: Untitled Episode)')
+    s=snap(); r=ref(s,r'button(?= \[ref=\w+\][^\n]*\n\s*- paragraph \[ref=\w+\]: (?:\d+\. )?Untitled Episode)')
     if not r: stop('titre introuvable '+u)
     call('browser_click',{'element':'titre','target':r,'ref':r}); time.sleep(1.5)
     r=ref(snap(),'textbox "Enter Episode title"')
@@ -111,8 +125,8 @@ def publie(book,num,titre):
     repris='Untitled Episode' not in s
     if not repris and 'Write your story here' not in s: stop('brouillon non vide '+u)
     if not repris or nu(''.join(lignes(bloc(s))))!=nu(T) or len(lignes(bloc(s)))<nb: ecrire(T,titre,repris,u)
-    s=ouvre(u,lambda s:'/5,000' in s and 'Write your story here' not in s); L=lignes(bloc(s))
-    if nu(''.join(L))!=nu(T) or len(L)<nb or ': '+titre.lower() not in s.replace('"','').lower(): stop('texte ou titre enregistre different (%d blocs/%d), rien publie %s'%(len(L),nb,u))
+    s=ouvre(u,lambda s:('/5,000' in s or re.search(r'[\d,]+ words',s)) and 'Text editor' in s and 'Write your story here' not in s); L=lignes(bloc(s)); print('paragraphes editeur',paras(bloc(s)),'/',nb)
+    if nu(''.join(L))!=nu(T) or len(L)<nb or paras(bloc(s))!=nb or not re.search(r': (?:%d\. )?'%num+re.escape(titre.lower()),s.replace('"','').lower()): stop('texte ou titre enregistre different (%d blocs/%d), rien publie %s'%(len(L),nb,u))
     if sys.argv[-1]=='essai': print('ESSAI OK, rien publie',u); return
     clic(s,r'button "Publish"','Publish')
     for _ in range(25):
