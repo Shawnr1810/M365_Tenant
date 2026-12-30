@@ -97,7 +97,7 @@ def publie(book,num,titre):
     if len(T.split())<1000: stop('texte trop court')
     n,t,_=etat(book)
     if n!=num-1 or max(int(x[0]) for x in t)!=num-1: stop('Sherpa a %d episodes, %d impossible'%(n,num))
-    if any(re.split(' Published on',b)[0].lower()==titre.lower() for a,b in t): stop('titre deja utilise')
+    if any(re.split(' Publish(?:ed| scheduled) on',b)[0].lower()==titre.lower() for a,b in t): stop('titre deja utilise')
     s=ouvre(B+'book-details/'+book+'?tab=draft',lambda s:'New episode' in s)
     r=ref(s,r'button "\d+\. (?:Untitled Episode|%s) Last'%re.escape(titre))
     if r: call('browser_click',{'element':'brouillon','target':r,'ref':r})
@@ -122,7 +122,7 @@ def publie(book,num,titre):
             r=ref(s,'button "%s"(?! \\[disabled)'%q)
             if r: call('browser_click',{'element':q,'target':r,'ref':r}); break
     else: print('succes non vu, controle du compteur')
-    finit(); n2,t2,_=etat(book); d=[a for a,b in t2 if re.split(' Published on',b)[0]==titre]
+    finit(); n2,t2,_=etat(book); d=[a for a,b in t2 if re.split(' Publish(?:ed| scheduled) on',b)[0]==titre]
     print(('PUBLIE' if n2==num and len(d)==1 else 'A VERIFIER'),num,titre,'| en ligne:',n2,'| meme titre:',len(d))
 def extrait(deb,num):
     """Le texte vient tel quel du resultat Claude Docs garde dans les journaux de session : rien n'est retape."""
@@ -154,7 +154,7 @@ def extrait(deb,num):
 if __name__=='__main__':
     c=sys.argv[1]
     if c=='etat':
-        n,t,s=etat(sys.argv[2]); print('publies:',n,'| derniers:',[a+'. '+re.split(' Published on',b)[0] for a,b in sorted(t,key=lambda x:-int(x[0]))[:3]])
+        n,t,s=etat(sys.argv[2]); print('publies:',n,'| derniers:',[a+'. '+re.split(' Publish(?:ed| scheduled) on',b)[0] for a,b in sorted(t,key=lambda x:-int(x[0]))[:3]])
         d=ouvre(B+'book-details/'+sys.argv[2]+'?tab=draft',lambda s:'New episode' in s)
         print('brouillons:',re.findall(r'button "(\d+\. [^"]*)"',d))
     if c=='fin':
