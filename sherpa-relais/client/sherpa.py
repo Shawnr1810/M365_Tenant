@@ -2,7 +2,7 @@
 SHERPA_URL=https://<domaine du relais> python3 sherpa.py <commande>
   etat <serie>                 nombre publie, derniers titres, brouillons
   fin <serie>                  fin du dernier episode en ligne
-  lectures <serie>             lectures par episode, dans l'ordre (lecture seule)
+  lectures <serie>             lectures par episode : 1-20 en entier, puis 9 par tranche de 20, jusqu'a zero
   extrait <id du bloc> <N>     recopie le bloc lu dans Claude Docs vers epN.txt / epN.titre
   publie <serie> <N> [essai]   publie epN.txt apres controle mot a mot (essai : sans publier)
   outil <nom> '<json>'         appel direct d'un outil du navigateur
@@ -100,19 +100,19 @@ def publie(book,num,titre):
     if n!=num-1 or max(int(x[0]) for x in t)!=num-1: stop('Sherpa a %d episodes, %d impossible'%(n,num))
     if any(re.split(' Publish(?:ed| scheduled) on',b)[0].lower()==titre.lower() for a,b in t): stop('titre deja utilise')
     s=ouvre(B+'book-details/'+book+'?tab=draft',lambda s:'New episode' in s)
-    r=ref(s,r'button "\d+\. (?:Untitled Episode|%s) Last'%re.escape(titre))
+    r=ref(s,r'button "\d+\. (?:Untitled Episode|(?i:%s)) Last'%re.escape(titre))
     if r: call('browser_click',{'element':'brouillon','target':r,'ref':r})
     else: clic(s,'button "New episode"','New episode')
     for _ in range(15):
         time.sleep(2); s=snap(); u=re.search(r'Page URL: (\S+/editor/\S+chapterId=\S+)',s)
         if u: break
     else: stop('editeur non ouvert')
-    u=u.group(1); s=ouvre(u,lambda s:'Text editor' in s and ('Untitled Episode' in s or titre in s))
+    u=u.group(1); s=ouvre(u,lambda s:'Text editor' in s and ('Untitled Episode' in s or titre.lower() in s.lower()))
     repris='Untitled Episode' not in s
     if not repris and 'Write your story here' not in s: stop('brouillon non vide '+u)
     if not repris or nu(''.join(lignes(bloc(s))))!=nu(T) or len(lignes(bloc(s)))<nb: ecrire(T,titre,repris,u)
     s=ouvre(u,lambda s:'/5,000' in s and 'Write your story here' not in s); L=lignes(bloc(s))
-    if nu(''.join(L))!=nu(T) or len(L)<nb or ': '+titre not in s.replace('"',''): stop('texte ou titre enregistre different (%d blocs/%d), rien publie %s'%(len(L),nb,u))
+    if nu(''.join(L))!=nu(T) or len(L)<nb or ': '+titre.lower() not in s.replace('"','').lower(): stop('texte ou titre enregistre different (%d blocs/%d), rien publie %s'%(len(L),nb,u))
     if sys.argv[-1]=='essai': print('ESSAI OK, rien publie',u); return
     clic(s,r'button "Publish"','Publish')
     for _ in range(25):
@@ -123,7 +123,7 @@ def publie(book,num,titre):
             r=ref(s,'button "%s"(?! \\[disabled)'%q)
             if r: call('browser_click',{'element':q,'target':r,'ref':r}); break
     else: print('succes non vu, controle du compteur')
-    finit(); n2,t2,_=etat(book); d=[a for a,b in t2 if re.split(' Publish(?:ed| scheduled) on',b)[0]==titre]
+    finit(); n2,t2,_=etat(book); d=[a for a,b in t2 if re.split(' Publish(?:ed| scheduled) on',b)[0].lower()==titre.lower()]
     print(('PUBLIE' if n2==num and len(d)==1 else 'A VERIFIER'),num,titre,'| en ligne:',n2,'| meme titre:',len(d))
 def extrait(deb,num):
     """Le texte vient tel quel du resultat Claude Docs garde dans les journaux de session : rien n'est retape."""
@@ -159,9 +159,21 @@ if __name__=='__main__':
         d=ouvre(B+'book-details/'+sys.argv[2]+'?tab=draft',lambda s:'New episode' in s)
         print('brouillons:',re.findall(r'button "(\d+\. [^"]*)"',d))
     if c=='lectures':
-        n,t,s=etat(sys.argv[2]); r=ref(s,r'button "All \d+ episodes"')
-        d={int(a):re.search(r'([\d.,]+[KkM]?) plays?\b',b) for a,b in t}
-        print('publies:',n,'| affiches:',len(d),'| autre liste:',bool(r)); print(' '.join('%d:%s'%(k,d[k].group(1) if d[k] else '?') for k in sorted(d)))
+        n,t,s=etat(sys.argv[2]); m=re.search(r'Total listeners\n(?:.*\n){1,3}?.*?: "?([\d.,]+[KkM]?)',s); print('publies:',n,'| auditeurs:',m and m.group(1),flush=True)
+        d={}; haut=min(n,20)
+        while haut>0:
+            r=ref(snap(),r'button "(?:All \d+ episodes|Episodes? \d+-\d+)"')
+            if r: call('browser_click',{'element':'liste','target':r,'ref':r}); clic(snap(),r'menuitem "Episodes? %d(?:-\d+)?"'%haut,'tranche %d'%haut)
+            bas=(haut-1)//20*20; e=[]
+            for i in range(8):
+                time.sleep(1.2); e=re.findall(r'button "(\d+)\. ((?:[^"\\]|\\.)*)"[^\n]*?\[ref=(\w+)\]',snap())
+                e=[x for x in e if bas<int(x[0])<=haut]
+                if len(e)==haut-bas or e and haut>20: break
+                if e: call('browser_hover',{'element':'episode','target':e[-1][2],'ref':e[-1][2]})
+            for x,y,_ in e: p=re.search(r'([\d.,]+[KkM]?) plays?\b',y); d[int(x)]=p.group(1) if p else '?'
+            print(' '.join('%s:%s'%(x[0],d[int(x[0])]) for x in reversed(e)),flush=True)
+            if haut==n or e and all(d[int(x[0])]=='0' for x in e): break
+            haut=min(n,haut+20)
     if c=='fin':
         n,t,s=etat(sys.argv[2]); num=max(int(x[0]) for x in t)
         clic(s,r'button "%d\. '%num,'episode %d'%num)
