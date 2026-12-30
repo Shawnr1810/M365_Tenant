@@ -2,6 +2,7 @@
 SHERPA_URL=https://<domaine du relais> python3 sherpa.py <commande>
   etat <serie>                 nombre publie, derniers titres, brouillons
   fin <serie>                  fin du dernier episode en ligne
+  lectures <serie>             lectures par episode, dans l'ordre (lecture seule)
   extrait <id du bloc> <N>     recopie le bloc lu dans Claude Docs vers epN.txt / epN.titre
   publie <serie> <N> [essai]   publie epN.txt apres controle mot a mot (essai : sans publier)
   outil <nom> '<json>'         appel direct d'un outil du navigateur
@@ -157,6 +158,10 @@ if __name__=='__main__':
         n,t,s=etat(sys.argv[2]); print('publies:',n,'| derniers:',[a+'. '+re.split(' Publish(?:ed| scheduled) on',b)[0] for a,b in sorted(t,key=lambda x:-int(x[0]))[:3]])
         d=ouvre(B+'book-details/'+sys.argv[2]+'?tab=draft',lambda s:'New episode' in s)
         print('brouillons:',re.findall(r'button "(\d+\. [^"]*)"',d))
+    if c=='lectures':
+        n,t,s=etat(sys.argv[2]); r=ref(s,r'button "All \d+ episodes"')
+        d={int(a):re.search(r'([\d.,]+[KkM]?) plays?\b',b) for a,b in t}
+        print('publies:',n,'| affiches:',len(d),'| autre liste:',bool(r)); print(' '.join('%d:%s'%(k,d[k].group(1) if d[k] else '?') for k in sorted(d)))
     if c=='fin':
         n,t,s=etat(sys.argv[2]); num=max(int(x[0]) for x in t)
         clic(s,r'button "%d\. '%num,'episode %d'%num)
