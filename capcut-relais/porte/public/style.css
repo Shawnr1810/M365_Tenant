@@ -19,8 +19,8 @@ body { background: var(--encre); color: var(--texte); font: 400 1rem/1.5 var(--p
 .etat strong { color: var(--etat); font-size: 1.125rem; font-weight: 650; }
 .etat span { color: var(--texte-2); font-size: .9375rem; }
 .barre .bouton { flex: none; }
-.cadre { flex: 1; min-height: 0; border: 4px solid var(--etat); }
-.cadre iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--encre-2); }
+.cadre { flex: 1; min-height: 0; overflow: hidden; border: 4px solid var(--etat); }
+.cadre iframe { display: block; transform-origin: 0 0; width: 100%; height: 100%; border: 0; background: var(--encre-2); }
 
 .connexion main { max-width: 26rem; margin: 0 auto; padding: 14vh var(--e4) var(--e5); }
 .connexion h1 { font-size: 2rem; line-height: 1.15; font-weight: 700; margin-bottom: var(--e2); }

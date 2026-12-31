@@ -18,7 +18,7 @@ services:
       HARDEN_DESKTOP: "true"
       RESTART_APP: "true"
       SELKIES_FRAMERATE: "15"
-      CHROME_CLI: "--renderer-process-limit=3 --remote-debugging-port=9222 --remote-debugging-address=127.0.0.1 --user-data-dir=/config/profil-capcut https://www.capcut.com"
+      CHROME_CLI: "--hide-crash-restore-bubble --renderer-process-limit=3 --remote-debugging-port=9222 --remote-debugging-address=127.0.0.1 --user-data-dir=/config/profil-capcut https://www.capcut.com"
     volumes:
       - ./donnees:/config
       - ./echanges:/echanges

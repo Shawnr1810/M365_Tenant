@@ -26,3 +26,20 @@ $('bascule').addEventListener('click', () =>
   appeler({ method: 'POST', body: JSON.stringify({ main: main === 'claude' ? 'humain' : 'claude' }) }));
 appeler();
 setInterval(appeler, 5000);
+
+// Défilement à un doigt : réglage de l'écran distant, renvoyé tant qu'il finit de se charger.
+const ecran = $('ecran');
+ecran.addEventListener('load', () => {
+  for (const delai of [1000, 3000, 6000, 12000]) {
+    setTimeout(() => ecran.contentWindow.postMessage({ type: 'setTouchScroll', value: true }, location.origin), delai);
+  }
+});
+// Sur téléphone, le navigateur distant garde une largeur utilisable et s'affiche en réduit, sans être coupé.
+const LARGEUR_MIN = 640;
+const ajuster = () => {
+  const echelle = Math.min(1, ecran.parentElement.clientWidth / LARGEUR_MIN);
+  ecran.style.width = ecran.style.height = `${100 / echelle}%`;
+  ecran.style.transform = `scale(${echelle})`;
+};
+addEventListener('resize', ajuster);
+ajuster();
