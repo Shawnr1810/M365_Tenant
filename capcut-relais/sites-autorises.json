@@ -1,0 +1,13 @@
+{
+  "URLBlocklist": ["*"],
+  "URLAllowlist": ["capcut.com", "blob:*",
+    "www.tiktok.com/login", "www.tiktok.com/v2/auth", "www.tiktok.com/auth",
+    "accounts.google.com", "appleid.apple.com", "idmsa.apple.com", "account.apple.com",
+    "www.facebook.com/login", "www.facebook.com/dialog", "www.facebook.com/v*", "www.facebook.com/privacy/consent",
+    "about:blank", "chrome://newtab"],
+  "PasswordManagerEnabled": false,
+  "AutofillCreditCardEnabled": false,
+  "DownloadDirectory": "/echanges/recus",
+  "PromptForDownloadLocation": false,
+  "DownloadRestrictions": 0
+}

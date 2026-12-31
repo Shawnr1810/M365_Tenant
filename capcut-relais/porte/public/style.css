@@ -1,0 +1,34 @@
+:root {
+  --encre: #14181f; --encre-2: #232a35; --trait: #6f7b8d; --texte: #f4f6f8; --texte-2: #b9c2ce;
+  --humain: #ffb454; --claude: #5cd6c0; --sur-etat: #14181f; --erreur: #ff9c8f;
+  --e1: 4px; --e2: 8px; --e3: 16px; --e4: 24px; --e5: 40px;
+  --rayon: 6px; --police: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--encre); color: var(--texte); font: 400 1rem/1.5 var(--police); }
+.bouton { min-height: 48px; padding: 0 var(--e4); border: 0; border-radius: var(--rayon); background: var(--etat, var(--humain));
+  color: var(--sur-etat); font: 650 1rem/1.2 var(--police); cursor: pointer; }
+.bouton:active { filter: brightness(.88); }
+:focus-visible { outline: 3px solid var(--texte); outline-offset: 2px; }
+
+.relais { height: 100dvh; display: flex; flex-direction: column; --etat: var(--humain);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.relais[data-main="claude"] { --etat: var(--claude); }
+.barre { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); padding: var(--e2) var(--e3); }
+.etat { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.etat strong { color: var(--etat); font-size: 1.125rem; font-weight: 650; }
+.etat span { color: var(--texte-2); font-size: .9375rem; }
+.barre .bouton { flex: none; }
+.cadre { flex: 1; min-height: 0; border: 4px solid var(--etat); }
+.cadre iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--encre-2); }
+
+.connexion main { max-width: 26rem; margin: 0 auto; padding: 14vh var(--e4) var(--e5); }
+.connexion h1 { font-size: 2rem; line-height: 1.15; font-weight: 700; margin-bottom: var(--e2); }
+.connexion p { color: var(--texte-2); }
+form { margin-top: var(--e4); }
+label { display: block; font-weight: 600; margin-bottom: var(--e2); }
+input { width: 100%; min-height: 48px; padding: 0 var(--e3); border: 1px solid var(--trait); border-radius: var(--rayon);
+  background: var(--encre-2); color: var(--texte); font: 400 1rem var(--police); }
+.connexion .erreur { color: var(--erreur); min-height: 1.5rem; margin: var(--e2) 0; }
+.connexion .bouton { width: 100%; }
+@media (max-width: 520px) { .barre { flex-wrap: wrap; } .barre .bouton { width: 100%; } }

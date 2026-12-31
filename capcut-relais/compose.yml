@@ -1,0 +1,68 @@
+name: capcut-relais
+services:
+  navigateur:
+    image: linuxserver/chromium:3444baf2-ls70
+    shm_size: "1gb"
+    mem_limit: 2g
+    memswap_limit: 2g
+    cpus: 1.5
+    # Les autres applications du serveur passent toujours avant : moins de processeur, et arrêté en premier si la mémoire manque.
+    cpu_shares: 256
+    oom_score_adj: 800
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: Europe/Paris
+      LC_ALL: fr_FR.UTF-8
+      SUBFOLDER: /ecran/
+      HARDEN_DESKTOP: "true"
+      RESTART_APP: "true"
+      SELKIES_FRAMERATE: "15"
+      CHROME_CLI: "--remote-debugging-port=9222 --remote-debugging-address=127.0.0.1 --user-data-dir=/config/profil-capcut https://www.capcut.com"
+    volumes:
+      - ./donnees:/config
+      - ./echanges:/echanges
+      - ./sites-autorises.json:/etc/chromium/policies/managed/sites-autorises.json:ro
+      - ./deverrouiller.sh:/custom-cont-init.d/deverrouiller:ro
+    # Aucun port publié : seule la porte peut joindre ce conteneur.
+    networks: [interne]
+    restart: unless-stopped
+
+  pilote:
+    image: mcr.microsoft.com/playwright/mcp:v0.0.88
+    network_mode: "service:navigateur"
+    depends_on: [navigateur]
+    entrypoint: ["node"]
+    command: ["/app/cli.js", "--cdp-endpoint", "http://127.0.0.1:9222", "--host", "0.0.0.0", "--port", "8931", "--allowed-hosts", "relais", "--shared-browser-context", "--output-dir", "/echanges/recus"]
+    # Même dossier, au même endroit, que le navigateur : images de référence à l'aller, vidéos au retour.
+    user: "1000:1000"
+    working_dir: /echanges
+    environment: {HOME: /echanges/tmp, TMPDIR: /echanges/tmp}
+    volumes: ["./echanges:/echanges"]
+    cpu_shares: 256
+    oom_score_adj: 800
+    mem_limit: 512m
+    restart: unless-stopped
+
+  porte:
+    image: node:22-alpine
+    command: ["node", "/app/serveur.js"]
+    user: node
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    environment:
+      DOMAINE: ${DOMAINE:?}
+      MOT_DE_PASSE: ${MOT_DE_PASSE:?}
+      CLE_CLAUDE: ${CLE_CLAUDE:?}
+      SECRET_SESSION: ${SECRET_SESSION:?}
+      OUTILS_EN_PLUS: ${OUTILS_EN_PLUS:-}
+    volumes: ["./porte:/app:ro", "./echanges:/echanges"]
+    ports: ["127.0.0.1:8098:8080"]
+    networks: [interne]
+    depends_on: [navigateur]
+    restart: unless-stopped
+
+networks:
+  interne:
