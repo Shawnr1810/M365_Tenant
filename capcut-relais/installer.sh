@@ -60,7 +60,7 @@ DOMAINE=$(lire DOMAINE)
 
 if [ -z "$(docker compose ps -q navigateur 2>/dev/null)" ]; then
   LIBRE=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)
-  [ "$LIBRE" -ge 2800 ] || stop "Seulement $LIBRE Mo de mémoire libre ; il en faut 2800 pour ne gêner ni Sherpa ni le reste du serveur. Rien n'a été démarré."
+  [ "$LIBRE" -ge 2000 ] || stop "Seulement $LIBRE Mo de mémoire libre ; il en faut 2000 pour ne gêner ni Sherpa ni le reste du serveur. Rien n'a été démarré."
 fi
 [ "$(df -Pm . | awk 'NR==2{print $4}')" -ge 7000 ] || docker image inspect linuxserver/chromium:3444baf2-ls70 >/dev/null 2>&1 \
   || stop "Il faut 7 Go de disque libre. Rien n'a été démarré."

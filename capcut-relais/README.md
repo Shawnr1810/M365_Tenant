@@ -5,7 +5,7 @@ Un deuxième navigateur sur votre serveur, réservé à CapCut et séparé de ce
 > **À lire avant de donner la main à Claude.** Les conditions de CapCut n'ont pas pu être vérifiées : si elles interdisent l'usage automatisé, le compte peut être suspendu. Le relais ne cherche pas à dissimuler l'automatisation.
 
 ## Installation (dans Termius)
-Il faut Docker, Caddy et 2,8 Go de mémoire libre ; sinon rien n'est démarré.
+Il faut Docker, Caddy et 2 Go de mémoire libre ; sinon rien n'est démarré.
 
 1. Chez votre hébergeur de domaine, créez une adresse (`capcut.mondomaine.fr`) qui pointe vers le serveur.
 2. Dans ce dossier : `./installer.sh capcut.mondomaine.fr`, puis `./installer.sh caddy`.

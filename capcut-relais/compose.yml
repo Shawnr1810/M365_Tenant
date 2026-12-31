@@ -2,9 +2,9 @@ name: capcut-relais
 services:
   navigateur:
     image: linuxserver/chromium:3444baf2-ls70
-    shm_size: "1gb"
-    mem_limit: 2g
-    memswap_limit: 2g
+    shm_size: "512mb"
+    mem_limit: 1400m
+    memswap_limit: 1400m
     cpus: 1.5
     # Les autres applications du serveur passent toujours avant : moins de processeur, et arrêté en premier si la mémoire manque.
     cpu_shares: 256
@@ -18,7 +18,7 @@ services:
       HARDEN_DESKTOP: "true"
       RESTART_APP: "true"
       SELKIES_FRAMERATE: "15"
-      CHROME_CLI: "--remote-debugging-port=9222 --remote-debugging-address=127.0.0.1 --user-data-dir=/config/profil-capcut https://www.capcut.com"
+      CHROME_CLI: "--renderer-process-limit=3 --remote-debugging-port=9222 --remote-debugging-address=127.0.0.1 --user-data-dir=/config/profil-capcut https://www.capcut.com"
     volumes:
       - ./donnees:/config
       - ./echanges:/echanges
@@ -41,7 +41,7 @@ services:
     volumes: ["./echanges:/echanges"]
     cpu_shares: 256
     oom_score_adj: 800
-    mem_limit: 512m
+    mem_limit: 320m
     restart: unless-stopped
 
   porte:
@@ -51,7 +51,7 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    mem_limit: 256m
+    mem_limit: 128m
     environment:
       DOMAINE: ${DOMAINE:?}
       MOT_DE_PASSE: ${MOT_DE_PASSE:?}
